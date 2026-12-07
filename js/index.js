@@ -1,6 +1,7 @@
 // Instancia de TaskManager
-const taskManager = new TaskManager(0);
+const taskManager = new TaskManager();
 
+// Cargar tareas guardadas en localStorage y renderizar (Tarea 8)
 taskManager.load();
 taskManager.render();
 console.log(taskManager.tasks);
@@ -15,6 +16,20 @@ const tasksList = document.querySelector('#tasks-container');
 const filterLinks = document.querySelectorAll('.nav-pills-lila .nav-link');
 
 let currentFilter = 'Todas';
+
+// Obtener la fecha local de hoy en formato YYYY-MM-DD
+function getTodayDateString() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+// Bloquear fechas anteriores a hoy en el calendario
+if (taskDateInput) {
+    taskDateInput.min = getTodayDateString();
+}
 
 // Funcion obligatoria para validar campos del formulario
 function validFormFieldInput(data) {
@@ -33,6 +48,8 @@ function validFormFieldInput(data) {
     const parsedDate = Date.parse(data.date);
     if (!data.date || data.date.trim() === '' || isNaN(parsedDate)) {
         errors.push('Debes seleccionar una fecha de entrega válida.');
+    } else if (data.date < getTodayDateString()) {
+        errors.push('La fecha de entrega no puede ser anterior a la fecha actual.');
     }
 
     if (!data.priority || data.priority.trim() === '') {
