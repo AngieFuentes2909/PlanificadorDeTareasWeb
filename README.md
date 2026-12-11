@@ -31,7 +31,7 @@ El **Planificador de Tareas** es una aplicación web con diseño minimalista en 
 - **CSS3** (Estilos personalizados en paleta lila pastel)
 - **Bootstrap 5.3** (Sistema de grillas, tarjetas, insignias, botones, formularios y alertas)
 - **JavaScript (ES6, POO, async/await y Fetch API)** (Clase `TaskManager`, métodos `load()`, `addTask()`, `updateTaskStatus()`, `getTaskById()`, `deleteTask()` y `render()`)
-- **Backend:** Java 17 + Spring Boot 3 y PostgreSQL ([repositorio aparte](https://github.com/AngieFuentes2909/BackendPlanificador))
+- **Backend:** Java 21 + Spring Boot 3 (Spring Web, Spring Data JPA, Validation), PostgreSQL y Docker desplegado en Render ([BackendPlanificador](https://github.com/AngieFuentes2909/BackendPlanificador))
 - **Git & GitHub** (Control de versiones y despliegue continuo en GitHub Pages)
 
 ---
@@ -53,13 +53,25 @@ Planificador-Tareas/
 
 ---
 
-## ▶️ Cómo ejecutar (Sprint 4)
+## 🔌 Endpoints de la API (`/api/tasks`)
 
-1. Levanta el backend siguiendo el README de [BackendPlanificador](https://github.com/AngieFuentes2909/BackendPlanificador) (queda en `http://localhost:8080/api/tasks`).
-2. Abre `index.html` con **Live Server** (`http://127.0.0.1:5500`).
-3. Las tareas se cargan, crean, actualizan y eliminan directamente en PostgreSQL.
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/tasks` | Lista todas las tareas almacenadas en PostgreSQL |
+| `POST` | `/api/tasks` | Crea una nueva tarea validando los campos requeridos |
+| `PUT` | `/api/tasks/{id}` | Actualiza los datos o el estado (`PORHACER` / `DONE`) de una tarea |
+| `DELETE` | `/api/tasks/{id}` | Elimina una tarea por su `id` |
 
-> La versión publicada en GitHub Pages se conecta automáticamente a la API desplegada en Render (`https://backendplanificador.onrender.com/api/tasks`). En el plan gratuito, la primera petición tras inactividad puede tardar unos segundos mientras despierta el servidor.
+---
+
+## ▶️ Cómo ejecutar en local
+
+1. Crea la base de datos `tasks_db` en PostgreSQL (`CREATE DATABASE tasks_db;`).
+2. Clona y ejecuta [BackendPlanificador](https://github.com/AngieFuentes2909/BackendPlanificador) configurando tus credenciales (`DB_USERNAME` y `DB_PASSWORD`). El servidor corre en `http://localhost:8080/api/tasks`.
+3. Abre `index.html` con **Live Server** (`http://127.0.0.1:5500`).
+4. Las tareas se cargan, crean, actualizan y eliminan directamente en PostgreSQL.
+
+> **En producción:** la versión publicada en GitHub Pages se conecta automáticamente a la API desplegada en Render (`https://backendplanificador.onrender.com/api/tasks`). En el plan gratuito, la primera petición tras inactividad puede tardar unos segundos mientras despierta el servidor.
 
 ---
 
