@@ -1,6 +1,6 @@
 # Planificador de Tareas 💜
 
-Aplicación web del Bootcamp de Generation (Cierre del Sprint 3).
+Aplicación web del Bootcamp de Generation (Sprint 4: integración con API REST y PostgreSQL).
 
 ---
 
@@ -11,7 +11,7 @@ El **Planificador de Tareas** es una aplicación web con diseño minimalista en 
 - **Visualizar y filtrar tareas** por estado (**Todas**, **Pendientes** y **Completadas**) con contadores dinámicos en el menú lateral.
 - **Actualizar estado a `DONE`** mediante `getTaskById(taskId)` y el botón **Completar** (`done-button`), actualizando la interfaz sin recargar.
 - **Eliminar tareas** individualmente mediante `deleteTask(taskId)` y el botón **Eliminar** (`delete-button`).
-- **Persistencia de datos en `localStorage`** mediante los métodos `save()` y `load()` de `TaskManager`, conservando las tareas, su estado y el contador `currentId` tras recargar el navegador.
+- **Persistencia en PostgreSQL (Sprint 4)** mediante una API REST en Spring Boot (`/api/tasks`) consumida con Fetch API (GET, POST, PUT y DELETE). El backend está en su propio repositorio: [BackendPlanificador](https://github.com/AngieFuentes2909/BackendPlanificador).
 
 ---
 
@@ -19,6 +19,7 @@ El **Planificador de Tareas** es una aplicación web con diseño minimalista en 
 
 - 📌 **Tablero de Trello (Gestión de Sprints 1, 2 y 3):** [Ver Tablero en Trello](https://trello.com/invite/b/6ae256a45e5ec7d73396df92/ATTIabfda39e80d0df4987ba9aa9a47873ff5E96DD84/planificador-de-tareas-by-angie-fuentes)
 - 🎨 **Wireframe y Diseño en Figma:** [Ver Diseño en Figma](https://www.figma.com/design/0wb9738ocME9GR0ul2ezDy/Planificador-de-tareas-Angie?node-id=0-1&p=f&t=3EjWR5z2QbAowjXv-0)
+- ⚙️ **Repositorio del Backend (Spring Boot + PostgreSQL):** [BackendPlanificador](https://github.com/AngieFuentes2909/BackendPlanificador)
 - 🚀 **Demostración en vivo (GitHub Pages):** [https://angiefuentes2909.github.io/PlanificadorDeTareasWeb/](https://angiefuentes2909.github.io/PlanificadorDeTareasWeb/)
 
 ---
@@ -28,7 +29,8 @@ El **Planificador de Tareas** es una aplicación web con diseño minimalista en 
 - **HTML5** (Estructura semántica y atributos `data-task-id`)
 - **CSS3** (Estilos personalizados en paleta lila pastel)
 - **Bootstrap 5.3** (Sistema de grillas, tarjetas, insignias, botones, formularios y alertas)
-- **JavaScript (ES6, POO y LocalStorage)** (Clase `TaskManager`, métodos `addTask()`, `getTaskById()`, `deleteTask()`, `render()`, `save()` y `load()`)
+- **JavaScript (ES6, POO, async/await y Fetch API)** (Clase `TaskManager`, métodos `load()`, `addTask()`, `updateTaskStatus()`, `getTaskById()`, `deleteTask()` y `render()`)
+- **Backend:** Java 17 + Spring Boot 3 y PostgreSQL ([repositorio aparte](https://github.com/AngieFuentes2909/BackendPlanificador))
 - **Git & GitHub** (Control de versiones y despliegue continuo en GitHub Pages)
 
 ---
@@ -42,11 +44,21 @@ Planificador-Tareas/
 ├── img/
 │   └── planer2.jpg        # Imagen de portada principal del planificador
 ├── js/
-│   ├── taskManager.js     # Función createTaskHtml y clase TaskManager (addTask, getTaskById, deleteTask, render, save, load)
+│   ├── taskManager.js     # createTaskHtml, apiRequest y clase TaskManager (Fetch a /api/tasks)
 │   └── index.js           # Validación del formulario y EventListeners para agregar, completar (DONE), filtrar y eliminar
 ├── index.html             # Estructura principal de la aplicación
 └── README.md              # Documentación del proyecto
 ```
+
+---
+
+## ▶️ Cómo ejecutar (Sprint 4)
+
+1. Levanta el backend siguiendo el README de [BackendPlanificador](https://github.com/AngieFuentes2909/BackendPlanificador) (queda en `http://localhost:8080/api/tasks`).
+2. Abre `index.html` con **Live Server** (`http://127.0.0.1:5500`).
+3. Las tareas se cargan, crean, actualizan y eliminan directamente en PostgreSQL.
+
+> La versión publicada en GitHub Pages necesita que el backend esté corriendo en tu equipo para mostrar tareas.
 
 ---
 

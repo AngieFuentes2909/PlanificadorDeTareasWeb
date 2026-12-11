@@ -44,27 +44,70 @@ const createTaskHtml = (id, name, description, dueDate, status, priority = 'Medi
     `;
 };
 
-// Clase TaskManager
-class TaskManager {
-    constructor(currentId = 0) {
-        this.tasks = [];
-        this.currentId = currentId;
+// URL base de la API REST (Spring Boot - Sprint 4)
+const API_URL = 'http://localhost:8080/api/tasks';
+
+// Funcion auxiliar: ejecuta fetch y lanza un error legible si la respuesta falla
+async function apiRequest(url, options = {}) {
+    let response;
+    try {
+        response = await fetch(url, {
+            headers: { 'Content-Type': 'application/json' },
+            ...options
+        });
+    } catch (networkError) {
+        throw new Error('No se pudo conectar con el servidor. Verifica que Spring Boot esté corriendo en el puerto 8080.');
     }
 
-    // Agregar tarea (Tarea 5)
-    addTask(name, description, dueDate, priority = 'Media', status = 'PORHACER') {
-        this.currentId++;
+    if (!response.ok) {
+        let message = `Error ${response.status} al comunicarse con el servidor.`;
+        try {
+            const body = await response.json();
+            // Errores de validacion devueltos por el backend: { campo: mensaje }
+            if (body && typeof body === 'object') {
+                message = Object.values(body).join(' ');
+            }
+        } catch (e) { /* respuesta sin JSON */ }
+        throw new Error(message);
+    }
 
-        const task = {
-            id: this.currentId,
-            name: name,
-            description: description,
-            dueDate: dueDate,
-            priority: priority,
-            status: status
-        };
+    // 204 No Content (DELETE) no trae cuerpo
+    return response.status === 204 ? null : response.json();
+}
 
-        this.tasks.push(task);
+// Clase TaskManager
+class TaskManager {
+    constructor() {
+        this.tasks = [];
+    }
+
+    // Cargar tareas desde la base de datos (GET)
+    async load() {
+        this.tasks = await apiRequest(API_URL);
+    }
+
+    // Agregar tarea (POST)
+    async addTask(name, description, dueDate, priority = 'Media', status = 'PORHACER') {
+        const newTask = { name, description, dueDate, priority, status };
+        const savedTask = await apiRequest(API_URL, {
+            method: 'POST',
+            body: JSON.stringify(newTask)
+        });
+        this.tasks.push(savedTask);
+        return savedTask;
+    }
+
+    // Actualizar estado de una tarea (PUT)
+    async updateTaskStatus(taskId, newStatus) {
+        const task = this.getTaskById(taskId);
+        if (!task) return;
+
+        const updatedTask = await apiRequest(`${API_URL}/${taskId}`, {
+            method: 'PUT',
+            body: JSON.stringify({ ...task, status: newStatus })
+        });
+        Object.assign(task, updatedTask);
+        return updatedTask;
     }
 
     // Buscar tarea por id (Tarea 7)
@@ -81,8 +124,10 @@ class TaskManager {
         return foundTask;
     }
 
-    // Eliminar tarea por id (Tarea 6)
-    deleteTask(taskId) {
+    // Eliminar tarea por id (DELETE)
+    async deleteTask(taskId) {
+        await apiRequest(`${API_URL}/${taskId}`, { method: 'DELETE' });
+
         const newTasks = [];
 
         for (let i = 0; i < this.tasks.length; i++) {
@@ -119,7 +164,7 @@ class TaskManager {
             const taskHtml = createTaskHtml(
                 task.id,
                 task.name,
-                task.description,
+                task.description || '',
                 formattedDate,
                 task.status,
                 task.priority || 'Media'
@@ -148,34 +193,10 @@ class TaskManager {
         if (countPendingBadge) countPendingBadge.textContent = pending;
         if (countCompletedBadge) countCompletedBadge.textContent = completed;
         if (totalTasksBadge) totalTasksBadge.textContent = `${total} tareas registradas`;
-    }
 
-    // Guardar en localStorage
-    save() {
-        const tasksJson = JSON.stringify(this.tasks);
-        localStorage.setItem('tasks', tasksJson);
-
-        const currentId = String(this.currentId);
-        localStorage.setItem('currentId', currentId);
-    }
-
-    // Cargar desde localStorage
-    load() {
-        if (localStorage.getItem('tasks')) {
-            const tasksJson = localStorage.getItem('tasks');
-            this.tasks = JSON.parse(tasksJson);
-        } else {
-            this.addTask('Diseño de tarjetas', 'hacer tarjeta utilizando clases card badges y utilidades flex.', '05/11/2026', 'Alta', 'PORHACER');
-            this.addTask('Definir paleta de colores', 'mantener una interfaz suave, limpia y accesible.', '07/11/2026', 'Media', 'PORHACER');
-            this.addTask('Preparar presentación del Sprint 1', 'explicar la estructura HTML5.', '10/11/2026', 'Alta', 'PORHACER');
-            this.addTask('Revisar adaptabilidad', 'Verificar que tenga adaptabilidad.', '12/11/2026', 'Baja', 'PORHACER');
-            this.addTask('Configurar repositorio en GitHub', 'Inicializar el proyecto local con Git, crear la estructura de carpetas y subir el primer commit.', '28/10/2026', 'Media', 'DONE');
-            this.save();
-        }
-
-        if (localStorage.getItem('currentId')) {
-            const currentId = localStorage.getItem('currentId');
-            this.currentId = Number(currentId);
+        // Mensaje cuando no hay tareas para mostrar
+        if (tasksList && tasksHtmlList.length === 0) {
+            tasksList.innerHTML = '<p class="text-muted small mb-0">No hay tareas para mostrar.</p>';
         }
     }
 }

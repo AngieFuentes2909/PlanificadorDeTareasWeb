@@ -1,11 +1,6 @@
 // Instancia de TaskManager
 const taskManager = new TaskManager();
 
-// Cargar tareas guardadas en localStorage y renderizar (Tarea 8)
-taskManager.load();
-taskManager.render();
-console.log(taskManager.tasks);
-
 // Selectores del DOM
 const taskForm = document.querySelector('#task-form');
 const taskTitleInput = document.querySelector('#task-title');
@@ -14,8 +9,35 @@ const taskDateInput = document.querySelector('#task-date');
 const formAlert = document.querySelector('#form-alert');
 const tasksList = document.querySelector('#tasks-container');
 const filterLinks = document.querySelectorAll('.nav-pills-lila .nav-link');
+const submitButton = taskForm.querySelector('button[type="submit"]');
 
 let currentFilter = 'Todas';
+
+// Mostrar mensajes al usuario reutilizando la alerta del formulario
+function showAlert(message, type = 'danger') {
+    formAlert.classList.remove('d-none', 'alert-danger', 'alert-success');
+    formAlert.classList.add(`alert-${type}`);
+    formAlert.innerHTML = message;
+}
+
+function hideAlert() {
+    formAlert.classList.add('d-none');
+    formAlert.innerHTML = '';
+}
+
+// Cargar tareas desde PostgreSQL (GET /api/tasks) al iniciar
+async function initApp() {
+    tasksList.innerHTML = '<p class="text-muted small mb-0">Cargando tareas...</p>';
+    try {
+        await taskManager.load();
+        taskManager.render(currentFilter);
+        console.log(taskManager.tasks);
+    } catch (error) {
+        tasksList.innerHTML = `<div class="alert alert-danger small py-2 px-3 mb-0">${error.message}</div>`;
+    }
+}
+
+initApp();
 
 // Obtener la fecha local de hoy en formato YYYY-MM-DD
 function getTodayDateString() {
@@ -63,7 +85,7 @@ function validFormFieldInput(data) {
 }
 
 // Envio del formulario
-taskForm.addEventListener('submit', function (event) {
+taskForm.addEventListener('submit', async function (event) {
     event.preventDefault();
 
     const name = taskTitleInput.value.trim();
@@ -93,50 +115,54 @@ taskForm.addEventListener('submit', function (event) {
             </ul>
         `;
     } else {
-        formAlert.classList.add('d-none');
-        formAlert.innerHTML = '';
+        hideAlert();
+        submitButton.disabled = true;
 
-        taskManager.addTask(name, description, dueDate, priority);
-        taskManager.save();
-        taskManager.render(currentFilter);
-
-        console.log(taskManager.tasks);
-        taskForm.reset();
+        try {
+            // POST /api/tasks
+            await taskManager.addTask(name, description, dueDate, priority);
+            taskManager.render(currentFilter);
+            taskForm.reset();
+            showAlert('Tarea guardada correctamente.', 'success');
+            setTimeout(hideAlert, 2500);
+        } catch (error) {
+            showAlert(error.message);
+        } finally {
+            submitButton.disabled = false;
+        }
     }
 });
 
-// EventListener en el contenedor de la lista de tareas (Tareas 6 y 7)
-tasksList.addEventListener('click', function (event) {
-    // 1. Verificar si el elemento clickeado contiene la clase done-button (Tarea 7)
-    if (event.target.classList.contains('done-button')) {
-        const parentTask = event.target.parentElement;
-        const taskId = Number(parentTask.dataset.taskId);
-        const task = taskManager.getTaskById(taskId);
+// EventListener en el contenedor de la lista de tareas (completar, alternar y eliminar)
+tasksList.addEventListener('click', async function (event) {
+    const target = event.target;
+    const parentTask = target.closest('[data-task-id]');
+    if (!parentTask) return;
+    const taskId = Number(parentTask.dataset.taskId);
 
-        task.status = 'DONE';
-        taskManager.save();
-        taskManager.render(currentFilter);
-    }
+    try {
+        // Boton Completar -> PUT con estado DONE
+        if (target.classList.contains('done-button')) {
+            await taskManager.updateTaskStatus(taskId, 'DONE');
+            taskManager.render(currentFilter);
+        }
 
-    // Alternar tambien desde el checkbox de la tarjeta
-    if (event.target.classList.contains('done-checkbox')) {
-        const parentTask = event.target.closest('[data-task-id]');
-        const taskId = Number(parentTask.dataset.taskId);
-        const task = taskManager.getTaskById(taskId);
+        // Checkbox -> PUT alternando DONE / PORHACER
+        if (target.classList.contains('done-checkbox')) {
+            const task = taskManager.getTaskById(taskId);
+            const newStatus = task.status === 'DONE' ? 'PORHACER' : 'DONE';
+            await taskManager.updateTaskStatus(taskId, newStatus);
+            taskManager.render(currentFilter);
+        }
 
-        task.status = task.status === 'DONE' ? 'PORHACER' : 'DONE';
-        taskManager.save();
-        taskManager.render(currentFilter);
-    }
-
-    // 2. Verificar si el elemento clickeado contiene la clase delete-button (Tarea 6)
-    if (event.target.classList.contains('delete-button')) {
-        const parentTask = event.target.parentElement;
-        const taskId = Number(parentTask.dataset.taskId);
-
-        taskManager.deleteTask(taskId);
-        taskManager.save();
-        taskManager.render(currentFilter);
+        // Boton Eliminar -> DELETE
+        if (target.classList.contains('delete-button')) {
+            await taskManager.deleteTask(taskId);
+            taskManager.render(currentFilter);
+        }
+    } catch (error) {
+        showAlert(error.message);
+        taskManager.render(currentFilter); // restaurar el estado visual (p. ej. el checkbox)
     }
 });
 
