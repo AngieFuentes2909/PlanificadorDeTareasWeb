@@ -27,7 +27,7 @@ function hideAlert() {
 
 // Cargar tareas desde PostgreSQL (GET /api/tasks) al iniciar
 async function initApp() {
-    tasksList.innerHTML = '<p class="text-muted small mb-0">Cargando tareas...</p>';
+    tasksList.innerHTML = '<p class="text-muted small mb-0">Cargando tareas... (si el servidor estaba en reposo, puede tardar unos segundos)</p>';
     try {
         await taskManager.load();
         taskManager.render(currentFilter);

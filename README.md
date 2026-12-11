@@ -20,6 +20,7 @@ El **Planificador de Tareas** es una aplicación web con diseño minimalista en 
 - 📌 **Tablero de Trello (Gestión de Sprints 1, 2 y 3):** [Ver Tablero en Trello](https://trello.com/invite/b/6ae256a45e5ec7d73396df92/ATTIabfda39e80d0df4987ba9aa9a47873ff5E96DD84/planificador-de-tareas-by-angie-fuentes)
 - 🎨 **Wireframe y Diseño en Figma:** [Ver Diseño en Figma](https://www.figma.com/design/0wb9738ocME9GR0ul2ezDy/Planificador-de-tareas-Angie?node-id=0-1&p=f&t=3EjWR5z2QbAowjXv-0)
 - ⚙️ **Repositorio del Backend (Spring Boot + PostgreSQL):** [BackendPlanificador](https://github.com/AngieFuentes2909/BackendPlanificador)
+- 🌐 **API REST en producción (Render):** [https://backendplanificador.onrender.com/api/tasks](https://backendplanificador.onrender.com/api/tasks)
 - 🚀 **Demostración en vivo (GitHub Pages):** [https://angiefuentes2909.github.io/PlanificadorDeTareasWeb/](https://angiefuentes2909.github.io/PlanificadorDeTareasWeb/)
 
 ---
@@ -58,7 +59,7 @@ Planificador-Tareas/
 2. Abre `index.html` con **Live Server** (`http://127.0.0.1:5500`).
 3. Las tareas se cargan, crean, actualizan y eliminan directamente en PostgreSQL.
 
-> La versión publicada en GitHub Pages necesita que el backend esté corriendo en tu equipo para mostrar tareas.
+> La versión publicada en GitHub Pages se conecta automáticamente a la API desplegada en Render (`https://backendplanificador.onrender.com/api/tasks`). En el plan gratuito, la primera petición tras inactividad puede tardar unos segundos mientras despierta el servidor.
 
 ---
 

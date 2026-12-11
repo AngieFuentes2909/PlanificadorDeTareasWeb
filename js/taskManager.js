@@ -44,8 +44,11 @@ const createTaskHtml = (id, name, description, dueDate, status, priority = 'Medi
     `;
 };
 
-// URL base de la API REST (Spring Boot - Sprint 4)
-const API_URL = 'http://localhost:8080/api/tasks';
+// URL base de la API REST (local en Live Server, Render en produccion)
+const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const API_URL = IS_LOCAL
+    ? 'http://localhost:8080/api/tasks'
+    : 'https://backendplanificador.onrender.com/api/tasks';
 
 // Funcion auxiliar: ejecuta fetch y lanza un error legible si la respuesta falla
 async function apiRequest(url, options = {}) {
@@ -56,7 +59,10 @@ async function apiRequest(url, options = {}) {
             ...options
         });
     } catch (networkError) {
-        throw new Error('No se pudo conectar con el servidor. Verifica que Spring Boot esté corriendo en el puerto 8080.');
+        const msg = IS_LOCAL
+            ? 'No se pudo conectar con el servidor. Verifica que Spring Boot esté corriendo en el puerto 8080.'
+            : 'No se pudo conectar con el servidor. Si estaba en reposo, espera unos segundos y recarga la página.';
+        throw new Error(msg);
     }
 
     if (!response.ok) {
