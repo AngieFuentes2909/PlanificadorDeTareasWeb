@@ -31,7 +31,6 @@ async function initApp() {
     try {
         await taskManager.load();
         taskManager.render(currentFilter);
-        console.log(taskManager.tasks);
     } catch (error) {
         tasksList.innerHTML = `<div class="alert alert-danger small py-2 px-3 mb-0">${error.message}</div>`;
     }
@@ -55,8 +54,6 @@ if (taskDateInput) {
 
 // Funcion obligatoria para validar campos del formulario
 function validFormFieldInput(data) {
-    console.log('Validando datos:', data);
-
     const errors = [];
 
     if (!data.title || data.title.trim() === '') {
@@ -101,8 +98,6 @@ taskForm.addEventListener('submit', async function (event) {
         priority: priority
     };
 
-    console.log('Datos capturados:', formData);
-
     const validationResult = validFormFieldInput(formData);
 
     if (!validationResult.isValid) {
@@ -136,10 +131,16 @@ taskForm.addEventListener('submit', async function (event) {
 // EventListener en el contenedor de la lista de tareas (completar, alternar y eliminar)
 tasksList.addEventListener('click', async function (event) {
     const target = event.target;
+    const isAction = target.classList.contains('done-button')
+        || target.classList.contains('done-checkbox')
+        || target.classList.contains('delete-button');
+    if (!isAction || target.disabled) return;
+
     const parentTask = target.closest('[data-task-id]');
     if (!parentTask) return;
     const taskId = Number(parentTask.dataset.taskId);
 
+    target.disabled = true;
     try {
         // Boton Completar -> PUT con estado DONE
         if (target.classList.contains('done-button')) {

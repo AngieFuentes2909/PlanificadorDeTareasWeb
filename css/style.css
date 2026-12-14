@@ -50,27 +50,6 @@ body {
     box-shadow: 0 4px 12px rgba(124, 104, 156, 0.22);
 }
 
-.notion-title-bar {
-    border-bottom: 1px solid #ece8f4;
-}
-
-.notion-title {
-    font-size: 2rem;
-    font-weight: 700;
-    color: #2b2633;
-    letter-spacing: -0.02em;
-}
-
-.badge-author {
-    font-size: 0.78rem;
-    font-weight: 500;
-    color: #6b588a;
-    background-color: #f4f0fa;
-    border: 1px solid #e4dcf2;
-    padding: 0.28rem 0.7rem;
-    border-radius: 6px;
-}
-
 /* Encabezados de seccion estilo Notion */
 .notion-section-heading {
     font-size: 0.95rem;
@@ -79,10 +58,6 @@ body {
     padding-bottom: 0.55rem;
     margin-bottom: 0.85rem;
     border-bottom: 1px solid #ece8f4;
-}
-
-.notion-subbar {
-    border-bottom: 1px solid #f1eef7;
 }
 
 .badge-counter {
@@ -259,17 +234,6 @@ body {
     background-color: #7c689c;
     color: #ffffff;
     border-color: #7c689c;
-}
-
-.btn-status-completed {
-    background-color: #eef7f1;
-    color: #296b42;
-    border: 1px solid #c5e3cf;
-}
-
-.btn-status-completed:hover {
-    background-color: #def0e4;
-    color: #1e5233;
 }
 
 .btn-delete-task {

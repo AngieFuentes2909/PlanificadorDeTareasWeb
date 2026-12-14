@@ -1,3 +1,11 @@
+// Escapar texto plano para evitar inyeccion HTML en las tarjetas
+const escapeHtml = (text = '') => String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 // Funcion para crear el HTML de cada tarjeta (recibe id como primer parametro - Tarea 7)
 const createTaskHtml = (id, name, description, dueDate, status, priority = 'Media') => {
     const isCompleted = status === 'DONE' || status === 'COMPLETADA';
@@ -9,6 +17,8 @@ const createTaskHtml = (id, name, description, dueDate, status, priority = 'Medi
     const statusBadgeClass = isCompleted ? 'estado-completada' : 'estado-pendiente';
     const statusText = isCompleted ? 'DONE' : status;
     const doneBtnVisibility = isCompleted ? 'd-none' : '';
+    const safeName = escapeHtml(name);
+    const safeDescription = escapeHtml(description);
 
     return `
         <article class="card card-custom task-card ${isCompleted ? 'task-completed' : ''}" data-task-id="${id}">
@@ -19,18 +29,18 @@ const createTaskHtml = (id, name, description, dueDate, status, priority = 'Medi
                         <div>
                             <div class="d-flex align-items-center gap-2 mb-1">
                                 <h3 class="card-title mb-0 ${isCompleted ? 'text-decoration-line-through' : ''}">
-                                    ${name}
+                                    ${safeName}
                                 </h3>
                                 <span class="badge ${priorityClass}">${priority}</span>
                                 <span class="badge ${statusBadgeClass} status-badge">${statusText}</span>
                             </div>
                             <p class="card-text mb-2">
-                                ${description}
+                                ${safeDescription}
                             </p>
                             <span class="task-date">Entrega: ${dueDate}</span>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center gap-2 ms-sm-auto" data-task-id="${id}">
+                    <div class="d-flex align-items-center gap-2 ms-sm-auto">
                         <button type="button" class="done-button btn btn-sm btn-toggle-status btn-status-pending ${doneBtnVisibility}">
                             Completar
                         </button>
@@ -198,7 +208,9 @@ class TaskManager {
         if (countAllBadge) countAllBadge.textContent = total;
         if (countPendingBadge) countPendingBadge.textContent = pending;
         if (countCompletedBadge) countCompletedBadge.textContent = completed;
-        if (totalTasksBadge) totalTasksBadge.textContent = `${total} tareas registradas`;
+        if (totalTasksBadge) {
+            totalTasksBadge.textContent = `${total} ${total === 1 ? 'tarea registrada' : 'tareas registradas'}`;
+        }
 
         // Mensaje cuando no hay tareas para mostrar
         if (tasksList && tasksHtmlList.length === 0) {
